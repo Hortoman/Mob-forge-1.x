@@ -22,6 +22,7 @@ button:hover{border-color:var(--accent)}button:focus-visible,select:focus-visibl
 button.go{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:500}
 button.on{border-color:var(--sel);box-shadow:inset 0 0 0 1px var(--sel)}
 button.warn:hover{border-color:var(--bad);color:var(--bad)}
+button:disabled{opacity:.4;cursor:default}button:disabled:hover{border-color:var(--line)}
 input[type=text],input[type=number],select{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:4px 6px;width:100%;min-width:0}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .bones{display:flex;flex-direction:column;gap:3px;max-height:220px;overflow:auto;margin:8px 0}
@@ -65,7 +66,7 @@ input[type=range]{width:100%}
         <label class="f">Tex H<select id="th"></select></label>
       </div>
       <div class="sub">Bones</div>
-      <div class="row"><button id="bAdd">+ Part</button><button id="bDup">Duplicate</button><button id="bMir">Mirror X</button><button id="bDel" class="warn">Delete part</button><button id="bDraw">Draw a part…</button></div>
+      <div class="row"><button id="bAdd">+ Part</button><button id="bDup">Duplicate</button><button id="bMir">Mirror X</button><button id="bDel" class="warn">Delete part</button><button id="bDraw">Draw a part…</button><button id="bPreset">Presets…</button></div>
       <div id="bones" class="bones"></div>
     </div>
     <div class="card" id="props">
@@ -90,6 +91,7 @@ input[type=range]{width:100%}
     <div class="card">
       <h2>View</h2>
       <div class="row" id="gzBar" style="margin-bottom:8px">
+        <button data-undo title="Undo the last move or paint stroke (Ctrl+Z)">↶ Undo</button><button data-redo title="Redo (Ctrl+Shift+Z or Ctrl+Y)">↷ Redo</button>
         <button data-gz="size" class="on">Size</button><button data-gz="move">Move</button><button data-gz="rotate">Rotate</button><button data-gz="pivot">Pivot</button>
         <button id="bSym" aria-pressed="false">Symmetry: off</button>
         <label class="f" style="width:78px">Snap px<select id="snapPx"><option value="1">1</option><option value="0.5">0.5</option></select></label>
@@ -97,7 +99,7 @@ input[type=range]{width:100%}
       </div>
       <canvas id="view"></canvas>
       <div class="row" style="margin-top:8px">
-        <button data-mode="idle" class="on">Idle</button><button data-mode="walk">Walk</button><button data-mode="attack">Attack</button><button id="bFrame">Re-centre</button>
+        <button data-mode="idle" class="on">Idle</button><button data-mode="walk">Walk</button><button data-mode="attack">Attack</button><button id="bFrame">Re-centre</button><button id="bPaint3d" aria-pressed="false" title="Paint straight onto the model with the texture tools">Paint on model: off</button><button id="bRestart3d" title="Use this if the 3D view goes blank">Restart 3D</button>
         <label class="f" style="flex:1;min-width:120px">Speed<input id="aSpeed" type="range" min="0.2" max="2" step="0.1" value="1"></label>
       </div>
       <p class="note">Pick a tool, then drag the coloured handles: Size pulls a face, Move slides the part (with its children), Rotate turns it round its pivot (the amber dot), Pivot slides the pivot. Everything snaps to whole units (change the snap above; the number boxes still take any value). Symmetry copies every change to the mirrored part. One finger turns the view, two fingers pinch to zoom (wheel works too), tap a box to select it. Grid squares are one block and the thin tall box is the player's size. The mob faces you and the amber square marks its front. Rotation direction is an approximation of the game's.</p>
@@ -116,6 +118,7 @@ input[type=range]{width:100%}
     <div class="card">
       <h2>Texture</h2>
       <div class="row">
+        <button data-undo title="Undo the last move or paint stroke (Ctrl+Z)">↶ Undo</button><button data-redo title="Redo (Ctrl+Shift+Z or Ctrl+Y)">↷ Redo</button>
         <button data-tool="pen" class="on">Pencil</button><button data-tool="erase">Eraser</button><button data-tool="fill">Fill</button><button data-tool="pick">Pick</button>
         <input id="tColor" type="color" value="#7d7d7d" aria-label="Colour">
         <label class="f" style="width:70px">Brush<select id="tSize"><option>1</option><option>2</option><option>3</option></select></label>
@@ -150,6 +153,20 @@ input[type=range]{width:100%}
   <label class="f" style="flex-direction:row;gap:6px;align-items:center;margin:8px 0"><input id="iAuto" type="checkbox" checked>Width from the picture's proportions</label>
   <div class="row"><button id="iApply" class="go">Apply</button><button id="iCancel">Cancel</button></div>
 </div></div>
+<div class="modal" id="prePanel" hidden><div class="card">
+  <h2>Presets</h2>
+  <p class="note">Ready-made parts. Each box gets its own spot on the texture. A head goes on top of the selected box, limbs hang from it (with nothing selected they are placed free-standing). Arms and legs always come as a pair, mirrored, so nothing else needs doing.</p>
+  <label class="f">Preset<select id="prKind"><option value="head">Head with hinged jaw</option><option value="arm">Pair of arms</option><option value="leg">Pair of legs</option></select></label>
+  <div id="prHead" class="grid3" style="margin:8px 0"><label class="f">Width (px)<input id="prW" type="number" min="2" step="1" value="8"></label><label class="f">Height (px)<input id="prH" type="number" min="2" step="1" value="8"></label><label class="f">Depth (px)<input id="prD" type="number" min="2" step="1" value="8"></label><label class="f">Jaw (% of height)<input id="prJ" type="number" min="10" max="60" step="5" value="33"></label></div>
+  <div id="prLimb" class="grid3" style="margin:8px 0" hidden><label class="f">Length (px)<input id="prL" type="number" min="2" step="1" value="12"></label><label class="f">Thickness (px)<input id="prT" type="number" min="1" step="1" value="4"></label><label class="f">Distance from middle (px, empty = automatic)<input id="prX" type="number" min="0" step="0.5" placeholder="auto"></label></div>
+  <label class="f" id="prHingeRow" style="flex-direction:row;gap:6px;align-items:center;margin:8px 0" hidden><input id="prHinge" type="checkbox">Hinged: two bones (upper and lower, bends at the middle)</label>
+  <div class="row"><button id="prMake" class="go">Make it</button><button id="prCancel">Cancel</button></div>
+  <div class="sub" style="margin-top:12px">My presets (your own parts, with their painting)</div>
+  <label class="f">Saved presets<select id="prMine"></select></label>
+  <div class="row" style="margin:6px 0"><button id="prIns" class="go">Insert</button><button id="prExp">Export file</button><button id="prImp">Import file…</button><button id="prDelMine" class="warn">Delete</button><input id="prFile" type="file" accept=".json,application/json" hidden></div>
+  <div class="row"><label class="f" style="flex:1">Name for the selected part<input id="prName" type="text" placeholder="e.g. spider_leg"></label><button id="prSaveMine">Save selected part</button></div>
+  <p class="note" id="prNote">The selected part and everything attached to it is saved. Insert puts it on the selected box (or free-standing).</p>
+</div></div>
 <div class="modal" id="profPanel" hidden><div class="card">
   <h2>Draw a part</h2>
   <p class="note">Draw the part's front outline with the colour from the texture painter, then give it depth. Each cell is a block of the size you choose; touching cells of one colour become one box.</p>
@@ -165,12 +182,12 @@ input[type=range]{width:100%}
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-const WALK=[["none","Nothing"],["legA","Leg A (swings)"],["legB","Leg B (opposite)"],["armA","Arm A"],["armB","Arm B (opposite)"],["head","Head sways"],["bob","Body bobs"],["flapL","Wing / flap left"],["flapR","Wing / flap right"],["tail","Tail wags"]];
-const ATK=[["none","Nothing"],["armA","Arm A swings"],["armB","Arm B swings"],["lunge","Lunges forward"],["headbutt","Head butts"],["slam","Tilts down (slam)"]];
+const WALK=[["none","Nothing"],["legA","Leg A (swings)"],["legB","Leg B (opposite)"],["armA","Arm A"],["armB","Arm B (opposite)"],["head","Head sways"],["bob","Body bobs"],["flapL","Wing / flap left"],["flapR","Wing / flap right"],["tail","Tail wags"],["kneeA","Knee bends (lower leg A)"],["kneeB","Knee bends (lower leg B)"],["elbowA","Elbow bends (lower arm A)"],["elbowB","Elbow bends (lower arm B)"]];
+const ATK=[["none","Nothing"],["armA","Arm A swings"],["armB","Arm B swings"],["lunge","Lunges forward"],["headbutt","Head butts"],["slam","Tilts down (slam)"],["jaw","Jaw opens"]];
 const SIZES=[16,32,64,128,256,512];let BP=[];
 let nextId=1;
 const model={name:"rock_slime",tw:64,th:64,bones:[],stats:{health:8,damage:1,speed:0.2,kh:8,kv:0.6,move:"walk"}};
-let tview="sheet",boxZ=8,boxDown=false;
+let paint3d=false,tview="sheet",boxZ=8,boxDown=false;
 let sel=null,mode="idle",tool="pen",anim0=performance.now();
 
 const cube=o=>Object.assign({o:[-4,0,-4],s:[8,8,8],uv:[0,0],inf:0,m:false},o);
@@ -193,7 +210,7 @@ function loadBlueprint(bp){
   sel=model.bones.find(b=>b.cubes.length)?.id??model.bones[0]?.id;selC=0;
   $("mName").value=model.name;for(const k of["tw","th"]){const e=$(k);if(![...e.options].some(o=>+o.value===model[k]))e.add(new Option(model[k],model[k]));e.value=model[k]}
   sizeTex(false);
-  const img=new Image();img.onload=()=>{tctx.imageSmoothingEnabled=false;tctx.drawImage(img,0,0,model.tw,model.th);touchTex()};img.src=bp.png;
+  const img=new Image();img.onload=()=>{tctx.imageSmoothingEnabled=false;tctx.drawImage(img,0,0,model.tw,model.th);touchTex();histReset()};img.src=bp.png;
   refresh(true);frame();
 }
 const byId=id=>model.bones.find(b=>b.id===id);
@@ -270,10 +287,16 @@ tex.addEventListener("pointermove",e=>{if(!paintDown||tool==="fill"||tool==="pic
 tex.addEventListener("pointerup",()=>paintDown=false);
 
 // ---------- 3D
+let ctxLost=false,ctxLostCount=0,lastClear=-1e9,clearCol="#222";
 let renderer,scene,camera,root,texMap,meshes=[],groups=new Map(),helper=null,rotY=Math.PI+0.55,rotX=0.3,dist=3,target={x:0,y:.5,z:0};
 function init3d(){
   const cv=$("view");
   try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true})}catch(e){cv.replaceWith(Object.assign(document.createElement("p"),{textContent:"3D view needs WebGL, which this browser blocked. Everything else still works.",className:"note"}));renderer=null;return}
+  // 1.3.0-b: the browser can take the graphics back (memory pressure, app switch). three.js already rebuilds its own GL state on restore; we re-send the texture, rebuild the scene and say so.
+  if(renderer){
+    cv.addEventListener("webglcontextlost",e=>{e.preventDefault();ctxLost=true;ctxLostCount++;say("The browser took the 3D graphics away (lost "+ctxLostCount+"x). Waiting for it to come back. If the view stays blank press Restart 3D. Your model is safe: you can still Save.",true)});
+    cv.addEventListener("webglcontextrestored",()=>{ctxLost=false;try{texMap.needsUpdate=true;rebuild();highlight2();say("The 3D view is back.")}catch(err){window.__mfErr=err;say("The 3D view came back but could not redraw: press Restart 3D.",true)}});
+  }
   scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(40,1,0.1,200);
   scene.add(new THREE.AmbientLight(0xffffff,.62));const dl=new THREE.DirectionalLight(0xffffff,.5);dl.position.set(2,10,3);scene.add(dl);
   const grid=new THREE.GridHelper(10,10,0x888888,0x555555);scene.add(grid);
@@ -281,17 +304,35 @@ function init3d(){
   texMap=new THREE.CanvasTexture(tex);texMap.magFilter=THREE.NearestFilter;texMap.minFilter=THREE.NearestFilter;
   const dn=new THREE.Mesh(new THREE.PlaneGeometry(.2,.2),new THREE.MeshBasicMaterial({color:0xf2b84b}));dn.rotation.x=-Math.PI/2;dn.position.set(0,.02,-1.2);scene.add(dn); // marks the front
   const ptrs=new Map();let moved=0,pinch0=0,dist0=0;
+  // 1.7.0 paint on the model: with the switch on, ONE finger paints with the texture tools (pencil / eraser / fill / pick, colour, brush); TWO fingers orbit and pinch-zoom
+  let stroke=null;
+  const paintAt=(e,first)=>{const r=cv.getBoundingClientRect();RAY.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1),camera);
+    const hit=RAY.intersectObjects(meshes)[0];if(!hit||!hit.uv)return;
+    const x=Math.min(model.tw-1,Math.max(0,Math.floor(hit.uv.x*model.tw))),y=Math.min(model.th-1,Math.max(0,Math.floor((1-hit.uv.y)*model.th)));
+    if(!first&&(tool==="fill"||tool==="pick"))return;stamp(x,y);touchTex()};
   const pd=()=>{const[a,b]=[...ptrs.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
-  cv.addEventListener("pointerdown",e=>{if(ptrs.size===0&&!gd){const h=hitHandle(e);if(h){startGizmo(e,h);cv.setPointerCapture(e.pointerId);return}}ptrs.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);moved=0;if(ptrs.size===2){pinch0=pd();dist0=dist}});
+  cv.addEventListener("pointerdown",e=>{if(paint3d&&ptrs.size===0&&!gd){stroke=e.pointerId;ptrs.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);moved=0;paintAt(e,true);return}
+    if(stroke!=null)stroke=null; // a second finger ends the stroke: two fingers orbit / zoom
+    if(ptrs.size===0&&!gd){const h=hitHandle(e);if(h){startGizmo(e,h);cv.setPointerCapture(e.pointerId);return}}ptrs.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);moved=0;if(ptrs.size===2){pinch0=pd();dist0=dist}});
   cv.addEventListener("pointermove",e=>{if(gd&&e.pointerId===gd.id){moveGizmo(e);return}const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];ptrs.set(e.pointerId,[e.clientX,e.clientY]);
-    if(ptrs.size>=2){moved+=99;const d=pd();if(pinch0>0)dist=Math.max(.5,Math.min(30,dist0*pinch0/Math.max(d,1)));return}
+    if(stroke===e.pointerId){for(const q of(e.getCoalescedEvents?e.getCoalescedEvents():[e]))paintAt(q,false);return}
+    if(ptrs.size>=2){moved+=99;if(paint3d){rotY-=dx*.004;rotX=Math.max(-1.3,Math.min(1.4,rotX+dy*.004))}const d=pd();if(pinch0>0)dist=Math.max(.5,Math.min(30,dist0*pinch0/Math.max(d,1)));return}
     moved+=Math.abs(dx)+Math.abs(dy);rotY-=dx*.008;rotX=Math.max(-1.3,Math.min(1.4,rotX+dy*.008))});
-  const up=e=>{if(gd&&e.pointerId===gd.id){endGizmo();return}const was=ptrs.size;ptrs.delete(e.pointerId);if(e.type==="pointerup"&&was===1&&moved<6)pickAt(e)};
+  const up=e=>{if(gd&&e.pointerId===gd.id){endGizmo();return}const was=ptrs.size;ptrs.delete(e.pointerId);if(stroke===e.pointerId)stroke=null;if(e.type==="pointerup"&&was===1&&moved<6&&!paint3d)pickAt(e)};
   cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
   cv.addEventListener("wheel",e=>{e.preventDefault();dist=Math.max(.5,Math.min(30,dist*(1+Math.sign(e.deltaY)*.1)))},{passive:false});
   rebuild();requestAnimationFrame(loop);
 }
 const rad=Math.PI/180;
+function restart3d(){
+  if(!renderer){say("There is no 3D view to restart: this browser blocked WebGL. Save your model, then reload the page.",true);return}
+  const gl=renderer.getContext(),ext=gl.getExtension("WEBGL_lose_context");
+  if(gl.isContextLost()){
+    if(ext){try{ext.restoreContext()}catch(e){}}
+    say("Asked the browser to give the 3D view back. If it stays blank: Save your model, then reload the page (sometimes close and reopen the browser).",true);return}
+  if(ext){ext.loseContext();setTimeout(()=>{try{ext.restoreContext()}catch(e){}},80);say("Restarting the 3D view...")}
+  else{texMap.needsUpdate=true;rebuild();highlight2();say("3D view refreshed.")}
+}
 function frame(){
   const cs=allCubes().map(x=>x.c);if(!cs.length)return;
   const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
@@ -300,9 +341,14 @@ function frame(){
   target={x:(lo[0]+hi[0])/32,y:Math.max(.1,(lo[1]+hi[1])/32),z:(lo[2]+hi[2])/32};
   dist=Math.max(1.6,ext*2.2+.6);
 }
+// 1.3.0-a: every rebuild used to leave its geometries / materials on the GPU (a resize drag made hundreds): the browser then BLOCKED WebGL. Free them.
+function disposeObj(o){if(!o)return;o.traverse(x=>{if(x.geometry)x.geometry.dispose();const m=x.material;if(m)(Array.isArray(m)?m:[m]).forEach(y=>y.dispose())})} // the shared texture (texMap) is not touched
+const RAY=new THREE.Raycaster();                       // one reused raycaster (was a new one per pointer event)
+let pendingRefresh=false;                              // drags only ASK for a refresh; the loop does it once per frame
+function flushRefresh(){if(pendingRefresh){pendingRefresh=false;refresh(true)}}
 function rebuild(){
   if(!renderer)return;
-  if(root)scene.remove(root);
+  if(root){disposeObj(root);scene.remove(root)}
   root=new THREE.Group();meshes=[];groups.clear();
   const mat=new THREE.MeshLambertMaterial({map:texMap,transparent:true,alphaTest:.5,side:THREE.DoubleSide});
   for(const b of model.bones){const g=new THREE.Group();g.userData.id=b.id;groups.set(b.id,g)}
@@ -333,13 +379,13 @@ function mapUV(geo,c){
 }
 function touchTex(){if(texMap)texMap.needsUpdate=true;if(typeof drawBoxView==="function")drawBoxView()}
 function pickAt(e){
-  const r=$("view").getBoundingClientRect(),ray=new THREE.Raycaster();
+  const r=$("view").getBoundingClientRect(),ray=RAY;
   ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1),camera);
   const hit=ray.intersectObjects(meshes)[0];if(hit){sel=hit.object.userData.id;selC=hit.object.userData.ci;refresh(false)}
 }
 function highlight(){
   if(!renderer)return;
-  if(helper){helper.parent&&helper.parent.remove(helper);helper=null}
+  if(helper){helper.parent&&helper.parent.remove(helper);disposeObj(helper);helper=null}
   const m=meshes.find(x=>x.userData.id===sel&&x.userData.ci===Math.min(selC,(cur()?.cubes.length||1)-1));if(!m)return;
   helper=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:0xf2b84b}));
   helper.scale.setScalar(1.02);m.add(helper);
@@ -351,9 +397,10 @@ function pose(t,md){
   for(const b of model.bones){
     if(md==="walk"){const s=Math.sin(t*2*Math.PI);
       switch(b.walk){case"legA":add(b,"rx",40*s);break;case"legB":add(b,"rx",-40*s);break;case"armA":add(b,"rx",-32*s);break;case"armB":add(b,"rx",32*s);break;
-        case"head":add(b,"ry",14*s);break;case"bob":add(b,"py",Math.abs(s)*1.4);break;case"flapL":add(b,"rz",-35*Math.sin(t*4*Math.PI));break;case"flapR":add(b,"rz",35*Math.sin(t*4*Math.PI));break;case"tail":add(b,"ry",22*Math.sin(t*4*Math.PI));break}}
+        case"head":add(b,"ry",14*s);break;case"bob":add(b,"py",Math.abs(s)*1.4);break;case"flapL":add(b,"rz",-35*Math.sin(t*4*Math.PI));break;case"flapR":add(b,"rz",35*Math.sin(t*4*Math.PI));break;case"tail":add(b,"ry",22*Math.sin(t*4*Math.PI));break;
+        case"kneeA":add(b,"rx",35*Math.max(0,-s));break;case"kneeB":add(b,"rx",35*Math.max(0,s));break;case"elbowA":add(b,"rx",-35*Math.max(0,s));break;case"elbowB":add(b,"rx",-35*Math.max(0,-s));break}}
     if(md==="attack"){const c=Math.sin(Math.PI*t);
-      switch(b.atk){case"armA":case"armB":add(b,"rx",-110*c);break;case"lunge":add(b,"pz",-5*c);break;case"headbutt":add(b,"rx",35*c);break;case"slam":add(b,"rx",25*c);break}}
+      switch(b.atk){case"armA":case"armB":add(b,"rx",-110*c);break;case"lunge":add(b,"pz",-5*c);break;case"headbutt":add(b,"rx",35*c);break;case"slam":add(b,"rx",25*c);break;case"jaw":add(b,"rx",30*c);break}}
   }
   return out;
 }
@@ -364,16 +411,22 @@ function setPose(t){
     g.position.set(g.userData.pos.x+o.px/16,g.userData.pos.y+o.py/16,g.userData.pos.z+o.pz/16)}
 }
 function loop(now){
-  if(renderer){
-    const cv=$("view"),w=cv.clientWidth,h=cv.clientHeight;
-    if(cv.width!==w*devicePixelRatio||cv.height!==h*devicePixelRatio){renderer.setPixelRatio(devicePixelRatio);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+  requestAnimationFrame(loop);                                   // re-armed FIRST: an error below can no longer stop the view for good
+  try{
+  flushRefresh();
+  if(document.hidden)return;                                     // nothing to draw while the page is in the background
+  if(renderer&&!ctxLost){
+    const cv=$("view"),w=cv.clientWidth,h=cv.clientHeight,dpr=Math.min(devicePixelRatio||1,2);
+    // compare with what three.js really sets (floor(w*ratio)); the old test used the fractional value and was ALWAYS true on phones with a ratio like 2.625
+    if(cv.width!==Math.floor(w*dpr)||cv.height!==Math.floor(h*dpr)){renderer.setPixelRatio(dpr);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
     const sp=+$("aSpeed").value,len=mode==="attack"?.6:1,t=(((now-anim0)/1000)*sp/len)%1;
     setPose(mode==="idle"?0:t);for(const o of gzObjs)if(o.userData.sc)o.scale.setScalar(dist*.022*o.userData.sc);
     camera.position.set(target.x+dist*Math.sin(rotY)*Math.cos(rotX),target.y+dist*Math.sin(rotX),target.z+dist*Math.cos(rotY)*Math.cos(rotX));camera.lookAt(target.x,target.y,target.z);
-    renderer.setClearColor(getComputedStyle(document.body).getPropertyValue("--panel2").trim()||"#222",1);
+    if(now-lastClear>1000){lastClear=now;clearCol=getComputedStyle(document.body).getPropertyValue("--panel2").trim()||"#222"}   // was read every frame
+    renderer.setClearColor(clearCol,1);
     renderer.render(scene,camera);
   }
-  requestAnimationFrame(loop);
+  }catch(err){window.__mfErr=err;console.error(err)}
 }
 
 // ---------- editing core: symmetry, texture follows geometry
@@ -404,7 +457,7 @@ function mirrorTo(a,b){const x0=pairs().x0;
   a.cubes.forEach((c,i)=>{const d=b.cubes[i];if(!d)return;d.o=[2*x0-(c.o[0]+c.s[0]),c.o[1],c.o[2]];d.s=c.s.slice();d.inf=c.inf})}
 function symSync(b){if(!symOn)return;const p=pairOf(b);if(p)mirrorTo(b,p)}
 function subtree(b){const out=[b];for(let i=0;i<out.length;i++)for(const x of model.bones)if(x.parent===out[i].id)out.push(x);return out}
-function swapRole(r){return({armA:"armB",armB:"armA",legA:"legB",legB:"legA",flapL:"flapR",flapR:"flapL"})[r]||r}
+function swapRole(r){return({armA:"armB",armB:"armA",legA:"legB",legB:"legA",flapL:"flapR",flapR:"flapL",kneeA:"kneeB",kneeB:"kneeA",elbowA:"elbowB",elbowB:"elbowA"})[r]||r}
 
 const overlap=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
 const fpRect=c=>{const f=footprint(c);return{x:c.uv[0],y:c.uv[1],w:f.w,h:f.h}};
@@ -481,7 +534,7 @@ function addBox(){const b=cur();if(!b)return;const pc=curCube();
 let gzObjs=[],handles=[],gd=null;
 const GCOL=[0xe5484d,0x3fb950,0x4c8dff];
 const hmat=(col,op)=>new THREE.MeshBasicMaterial({color:col,depthTest:false,transparent:true,opacity:op||1});
-function clearGizmo(){for(const o of gzObjs)if(o.parent)o.parent.remove(o);gzObjs=[];handles=[]}
+function clearGizmo(){for(const o of gzObjs){if(o.parent)o.parent.remove(o);disposeObj(o)}gzObjs=[];handles=[]}
 function buildGizmo(){
   clearGizmo();if(!renderer||mode!=="idle")return;
   const b=cur(),c=curCube();if(!b||!c)return;
@@ -521,7 +574,7 @@ function buildGizmo(){
 const cvRect=()=>$("view").getBoundingClientRect();
 function proj(v){const r=cvRect(),p=v.clone().project(camera);return[(p.x+1)/2*r.width,(1-p.y)/2*r.height]}
 function hitHandle(e){
-  if(!handles.length)return null;const r=cvRect(),ray=new THREE.Raycaster();
+  if(!handles.length)return null;const r=cvRect(),ray=RAY;
   ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1),camera);
   const h=ray.intersectObjects(handles,false)[0];return h?h.object:null;
 }
@@ -557,9 +610,9 @@ function moveGizmo(e){
     let deg=gd.acc*facing*180/Math.PI*(a===0?-1:1);deg=Math.round(deg/snapDeg)*snapDeg;
     b.rot=gd.r0.slice();b.rot[a]=gd.r0[a]+deg;symSync(b);
   }
-  refresh(true);
+  pendingRefresh=true;   // 1.3.0-a: ONE rebuild per frame (done by loop), not one per pointer move
 }
-function endGizmo(){gd=null;$("view").style.cursor="grab";drawUV()}
+function endGizmo(){flushRefresh();gd=null;$("view").style.cursor="grab";drawUV()}
 
 // ---------- UI
 function opts(sel,list){sel.innerHTML=list.map(([v,l])=>`<option value="${v}">${l}</option>`).join("")}
@@ -632,7 +685,7 @@ for(const[id,k]of[["sHealth","health"],["sDamage","damage"],["sSpeed","speed"],[
 $("sMove").value=st.move;$("sMove").onchange=e=>st.move=e.target.value;
 document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;anim0=performance.now();buildGizmo();document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("on",x===b))});
 document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{tool=b.dataset.tool;document.querySelectorAll("[data-tool]").forEach(x=>x.classList.toggle("on",x===b))});
-$("tZoom").oninput=zoomTex;$("bFrame").onclick=frame;
+$("tZoom").oninput=zoomTex;$("bFrame").onclick=frame;$("bRestart3d").onclick=restart3d;
 ["#7d7d7d","#5a5a5a","#a8a8a8","#7a5230","#4f3a24","#3d7a3a","#4f8fd0","#2a5f9e","#d9b34a","#c74a3a","#1a1a1a","#f2f2f2"].forEach(c=>{const i=document.createElement("i");i.style.background=c;i.title=c;i.onclick=()=>$("tColor").value=c;$("sw").appendChild(i)});
 $("tNoise").onclick=()=>{const c=curCube();if(c){noiseCube(c,$("tColor").value);touchTex()}};
 $("tFillBox").onclick=()=>{const c=curCube();if(!c)return;tctx.fillStyle=$("tColor").value;for(const f of faceRects(...c.s.map(Math.ceil),...c.uv))tctx.fillRect(f.x,f.y,f.w,f.h);touchTex()};
@@ -694,6 +747,94 @@ function pXY(e){const r=pcv.getBoundingClientRect(),z=pCell();return[Math.floor(
 function pPaint(e){const[x,y]=pXY(e);if(x<0||y<0||x>=pN()||y>=pN())return;pCells[y][x]=pTool==="draw"?$("tColor").value:null;pDrawAll()}
 pcv.addEventListener("pointerdown",e=>{pDown=true;pcv.setPointerCapture(e.pointerId);pPaint(e)});pcv.addEventListener("pointermove",e=>{if(pDown)pPaint(e)});pcv.addEventListener("pointerup",()=>pDown=false);
 $("bDraw").onclick=()=>{pReset();$("profPanel").hidden=false};
+
+// ---------- presets (1.4.0): head with hinged jaw, paired arms / legs. Built from the same helpers as +Part (cube, mk, placeNew), so handles, symmetry and export work on them.
+const r5=n=>Math.round(n*2)/2;
+function uname(base){let n=base,i=2;while(model.bones.some(b=>b.name===n))n=base+i++;return n}
+function mirrorBone(a,x0,parentId){ // like makePartner, but about an EXPLICIT plane (a fresh copy sits exactly on its original, which would fool the plane detection)
+  const c=mk(JSON.parse(JSON.stringify(a)));c.id=nextId-1;c.parent=parentId;
+  c.name=a.name.endsWith("_r")?a.name.slice(0,-2)+"_l":a.name+"_m";
+  c.walk=swapRole(a.walk);c.atk=swapRole(a.atk);
+  c.pivot=[2*x0-a.pivot[0],a.pivot[1],a.pivot[2]];c.rot=[a.rot[0],-a.rot[1]||0,-a.rot[2]||0];
+  a.cubes.forEach((k,i)=>{const d=c.cubes[i];d.o=[2*x0-(k.o[0]+k.s[0]),k.o[1],k.o[2]];d.s=k.s.slice();d.uv=k.uv.slice();d.inf=k.inf;d.m=!k.m});
+  model.bones.push(c);return c;
+}
+function presetHead(w,h,d,jr){
+  const p=cur(),pc=curCube(),x0=pairs().x0,col=$("tColor").value;
+  const jh=Math.max(1,r5(h*jr)),sh=Math.max(1,r5(h-jh)),jd=Math.max(1,r5(d*.9));
+  const cx=pc?pc.o[0]+pc.s[0]/2:x0,cz=pc?pc.o[2]+pc.s[2]/2:0,y0=pc?pc.o[1]+pc.s[1]:16;
+  const head=mk({name:uname("head"),parent:p?p.id:null,pivot:[cx,y0+jh,cz],cubes:[cube({o:[r5(cx-w/2),y0+jh,r5(cz-d/2)],s:[w,sh,d]})]});
+  model.bones.push(head);
+  const jaw=mk({name:uname("jaw"),parent:head.id,pivot:[cx,y0+jh,r5(cz-d/2)+jd],cubes:[cube({o:[r5(cx-w/2),y0,r5(cz-d/2)],s:[w,jh,jd]})],atk:"jaw"});
+  model.bones.push(jaw);pairCache=null;
+  placeNew(head.cubes[0],col);placeNew(jaw.cubes[0],col);
+  sel=head.id;selC=0;return`head and jaw (the jaw opens with the "Jaw opens" attack role)`;
+}
+function presetLimbs(kind,len,th,dist,hinged){
+  const p=cur(),pc=curCube(),x0=pairs().x0,col=$("tColor").value,leg=kind==="leg";
+  const top=pc?(leg?pc.o[1]:pc.o[1]+pc.s[1]-2):(leg?len:len+8),cz=pc?pc.o[2]+pc.s[2]/2:0;
+  if(dist==null||isNaN(dist))dist=pc?(leg?Math.max(th/2,pc.s[0]/4):pc.s[0]/2+th/2):th/2+(leg?1:4);
+  dist=Math.max(dist,th/2);
+  const cx=x0+dist,l1=hinged?Math.max(1,r5(len/2)):len,l2=len-l1;
+  const up=mk({name:uname(kind)+"_r",parent:p?p.id:null,pivot:[cx,top,cz],cubes:[cube({o:[r5(cx-th/2),top-l1,r5(cz-th/2)],s:[th,l1,th]})],walk:leg?"legA":"armA",atk:leg?"none":"armA"});
+  model.bones.push(up);let lo=null;
+  if(hinged&&l2>=1){lo=mk({name:uname(kind+"_lower")+"_r",parent:up.id,pivot:[cx,top-l1,cz],cubes:[cube({o:[r5(cx-th/2),top-len,r5(cz-th/2)],s:[th,l2,th]})],walk:leg?"kneeA":"elbowA"});model.bones.push(lo)}
+  pairCache=null;placeNew(up.cubes[0],col);if(lo)placeNew(lo.cubes[0],col);
+  const upL=mirrorBone(up,x0,up.parent);if(lo)mirrorBone(lo,x0,upL.id);
+  pairCache=null;sel=up.id;selC=0;return`${leg?"legs":"arms"}${lo?" (two bones each; the lower bone bends while walking, role Knee or Elbow bends)":""}, right and left`;
+}
+function preKind(){const k=$("prKind").value;$("prHead").hidden=k!=="head";$("prLimb").hidden=k==="head";$("prHingeRow").hidden=k==="head"}
+$("bPaint3d").onclick=()=>{paint3d=!paint3d;const b=$("bPaint3d");b.setAttribute("aria-pressed",paint3d);b.className=paint3d?"on":"";b.textContent="Paint on model: "+(paint3d?"on":"off");$("view").style.cursor=paint3d?"crosshair":"grab";
+  say(paint3d?"Paint on model: one finger paints with the texture tools (colour, brush, pencil / eraser / fill / pick). Two fingers turn and zoom the view.":"Paint on model off.")};
+$("bPreset").onclick=()=>{fillMine();preKind();$("prePanel").hidden=false};
+$("prKind").onchange=preKind;$("prCancel").onclick=()=>$("prePanel").hidden=true;
+$("prMake").onclick=()=>{
+  const num=(id,lo)=>Math.max(lo,+$(id).value||lo),k=$("prKind").value;
+  const xv=$("prX").value;
+  const what=k==="head"?presetHead(num("prW",2),num("prH",2),num("prD",2),Math.min(.6,Math.max(.1,num("prJ",10)/100))):presetLimbs(k,num("prL",2),num("prT",1),xv===""?null:+xv,$("prHinge").checked);
+  $("prePanel").hidden=true;touchTex();refresh(true);frame();say(`Made ${what}. Use the Move handles to place it.`);
+};
+
+// ---------- my presets (1.6.0): save the selected part (+ its children, with their painting) and insert it again; stored in this browser (localStorage) and exportable as .mfpreset.json
+const PKEY="mobforge_presets",PNOTE=t=>{$("prNote").textContent=t};
+const getMine=()=>{try{const a=JSON.parse(localStorage.getItem(PKEY)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}};
+const putMine=a=>{try{localStorage.setItem(PKEY,JSON.stringify(a));return true}catch(e){return false}};
+function packPart(root,name){
+  const bs=subtree(root),ox=root.pivot,ids=new Map(bs.map((b,i)=>[b.id,i]));
+  return{format:"mfpreset1",name,bones:bs.map(b=>({name:b.name,parent:b===root?null:ids.get(b.parent),pivot:b.pivot.map((v,i)=>fix(v-ox[i])),rot:b.rot.slice(),walk:b.walk,atk:b.atk,
+    cubes:b.cubes.map(c=>{const[w,h,d]=c.s.map(Math.ceil),fw=2*(d+w),fh=d+h,k=document.createElement("canvas");k.width=fw;k.height=fh;k.getContext("2d").drawImage(tex,c.uv[0],c.uv[1],fw,fh,0,0,fw,fh);
+      return{o:c.o.map((v,i)=>fix(v-ox[i])),s:c.s.slice(),inf:c.inf||0,m:!!c.m,tex:k.toDataURL("image/png")}})}))};
+}
+function validPreset(x){
+  const n3=a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite);
+  return x&&x.format==="mfpreset1"&&typeof x.name==="string"&&Array.isArray(x.bones)&&x.bones.length>0&&x.bones.length<=200&&x.bones.every((q,i)=>typeof q.name==="string"&&n3(q.pivot)&&n3(q.rot)&&(q.parent===null?i===0:Number.isInteger(q.parent)&&q.parent>=0&&q.parent<i)&&Array.isArray(q.cubes)&&q.cubes.length<=60&&q.cubes.every(c=>n3(c.o)&&n3(c.s)&&c.s.every(v=>v>0&&v<=512)&&typeof c.tex==="string"&&c.tex.startsWith("data:image/png;base64,")));
+}
+function insertPreset(pr){
+  const p=cur(),pc=curCube(),x0=pairs().x0,A=pc?[pc.o[0]+pc.s[0]/2,pc.o[1]+pc.s[1],pc.o[2]+pc.s[2]/2]:[x0,16,0],made=[];
+  pr.bones.forEach(q=>{const b=mk({name:uname(q.name),parent:q.parent==null?(p?p.id:null):made[q.parent].id,pivot:q.pivot.map((v,k)=>v+A[k]),rot:q.rot.slice(),walk:q.walk||"none",atk:q.atk||"none",
+    cubes:q.cubes.map(c=>cube({o:c.o.map((v,k)=>v+A[k]),s:c.s.slice(),inf:c.inf||0,m:!!c.m}))});model.bones.push(b);made.push(b)});
+  pairCache=null;
+  const todo=new Set(made.flatMap(b=>b.cubes));let full=false;
+  pr.bones.forEach((q,i)=>q.cubes.forEach((c,j)=>{const cb=made[i].cubes[j],f=footprint(cb);todo.delete(cb);
+    const sp=freeSpot(f.w,f.h,todo);if(!sp){full=true;return}cb.uv=sp;
+    const im=new Image();im.onload=()=>{tctx.imageSmoothingEnabled=false;tctx.drawImage(im,sp[0],sp[1]);touchTex();drawUV();histMerge()};im.src=c.tex}));
+  sel=made[0].id;selC=0;refresh(true);frame();
+  return full?"Texture is full: pick a bigger size. Some boxes have no spot.":`Inserted "${pr.name}" (${made.length} part${made.length>1?"s":""}).`;
+}
+function fillMine(pick){const a=getMine();$("prMine").innerHTML=a.length?a.map((x,i)=>`<option value="${i}">${x.name.replace(/[<>&]/g,"")} (${x.bones.length})</option>`).join(""):'<option value="">(none saved yet)</option>';if(pick!=null)$("prMine").value=pick}
+async function saveText(fn,data){const dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null;
+  if(dl)await dl.save({filename:fn,data});else{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}}
+function addMine(pr){const a=getMine();let n=pr.name,i=2;while(a.some(x=>x.name===n))n=pr.name+" "+i++;pr.name=n;a.push(pr);if(!putMine(a))return false;fillMine(a.length-1);return true}
+$("prSaveMine").onclick=()=>{const b=cur();if(!b)return PNOTE("Select a part first.");
+  const nm=($("prName").value.trim()||b.name).slice(0,40);
+  PNOTE(addMine(packPart(b,nm))?`Saved "${nm}" with ${subtree(b).length} part(s).`:"This browser would not store it. Use Export file instead.");$("prName").value=""};
+$("prIns").onclick=()=>{const x=getMine()[+$("prMine").value];if(!x)return PNOTE("Nothing saved yet.");if(!validPreset(x))return PNOTE("That preset is damaged.");
+  $("prePanel").hidden=true;say(insertPreset(x))};
+$("prDelMine").onclick=()=>{const a=getMine(),i=+$("prMine").value;if(!a[i])return;const n=a[i].name;a.splice(i,1);putMine(a);fillMine();PNOTE(`Deleted "${n}".`)};
+$("prExp").onclick=async()=>{const x=getMine()[+$("prMine").value];if(!x)return PNOTE("Nothing saved yet.");try{await saveText(`${x.name.replace(/[^a-z0-9_-]+/gi,"_")}.mfpreset.json`,JSON.stringify(x));PNOTE(`Exported "${x.name}".`)}catch(e){PNOTE("Could not export.")}};
+$("prImp").onclick=()=>$("prFile").click();
+$("prFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{const x=JSON.parse(await f.text());if(!validPreset(x))return PNOTE("That is not a Mob Forge preset file.");PNOTE(addMine(x)?`Imported "${x.name}".`:"This browser would not store it.")}catch(err){PNOTE("Could not read that file.")}};
 $("pN").onchange=pReset;$("pCs").onchange=pInfo;$("pClear").onclick=pReset;$("pCancel").onclick=()=>$("profPanel").hidden=true;
 $("pDraw").onclick=()=>{pTool="draw";$("pDraw").classList.add("on");$("pErase").classList.remove("on")};$("pErase").onclick=()=>{pTool="erase";$("pErase").classList.add("on");$("pDraw").classList.remove("on")};
 $("pMake").onclick=()=>{
@@ -709,6 +850,59 @@ $("pMake").onclick=()=>{
     if(!sp){say("Texture is full: pick a bigger size.",true);break}
     for(const c of list)c.uv=sp.slice();tctx.fillStyle=col;tctx.fillRect(sp[0],sp[1],W,H)}
   pairCache=null;sel=part.id;selC=0;$("profPanel").hidden=true;touchTex();refresh(true);frame();say(`Made "${part.name}" with ${cubes.length} box(es). It sits on top of the selected part; move it with the Move handles.`)};
+
+// ---------- undo / redo (1.8.0)
+// One step = one finished gesture: a handle drag, a paint stroke (texture window, per-box view or on the model), a typed number, a button press (add / delete / preset / fill ...).
+// A step is the model's parts + texture size + every texture pixel (+ which part was selected). Name, stats and the 3D camera are not part of it.
+// Steps are recorded AFTER the gesture ends (checkpoint): it compares the current state with the last recorded one and only adds a step when something really changed,
+// so tapping, orbiting and selecting never make steps, and a change made by code that forgot to ask is still caught (it becomes its own step the next time).
+const HMAX=100,HBYTES=96*1024*1024;let hist=[],hi=-1;
+function hashPx(d){const u=new Uint32Array(d.buffer,d.byteOffset,d.byteLength>>2);let h=2166136261>>>0;for(let k=0;k<u.length;k++){h^=u[k];h=Math.imul(h,16777619)>>>0}return h}
+function capture(){const id=tctx.getImageData(0,0,tex.width,tex.height);
+  return{json:JSON.stringify([model.bones,model.tw,model.th]),px:id.data,w:tex.width,h:tex.height,hash:hashPx(id.data),sel,selC}}
+const sameSnap=(a,b)=>a.json===b.json&&a.hash===b.hash&&a.w===b.w&&a.h===b.h;
+function histButtons(){document.querySelectorAll("[data-undo]").forEach(b=>{b.disabled=hi<1});document.querySelectorAll("[data-redo]").forEach(b=>{b.disabled=hi>=hist.length-1})}
+function histReset(){hist=[capture()];hi=0;histButtons()}   // a new model was loaded: start the history again
+function histMerge(){if(hi>=0){hist[hi]=capture()}}          // late texture change of the step just made (a preset's painting arrives after its boxes)
+let ptrDown=new Set(),ptrAt=0;
+function checkpoint(){
+  if(gd)return;
+  if(ptrDown.size&&performance.now()-ptrAt<5000)return;       // a finger / the mouse is still down: the gesture is not finished (its pointerup asks again)
+  ptrDown.clear();
+  const s=capture();if(hi>=0&&sameSnap(s,hist[hi]))return;
+  hist.length=hi+1;hist.push(s);hi=hist.length-1;           // a new change ends the redo line
+  let bytes=hist.reduce((n,x)=>n+x.px.length,0);
+  while(hist.length>1&&(hist.length>HMAX||bytes>HBYTES)){bytes-=hist[0].px.length;hist.shift();hi--}
+  histButtons();
+}
+function restoreSnap(s){
+  const[bones,tw,th]=JSON.parse(s.json);
+  model.bones=bones;model.tw=tw;model.th=th;
+  for(const k of["tw","th"]){const e=$(k);if(![...e.options].some(o=>+o.value===model[k]))e.add(new Option(model[k],model[k]));e.value=model[k]}
+  if(tex.width!==tw||tex.height!==th)sizeTex(false);
+  tctx.putImageData(new ImageData(new Uint8ClampedArray(s.px),s.w,s.h),0,0);
+  sel=byId(s.sel)?s.sel:(model.bones[0]?.id??null);selC=s.selC;pairCache=null;pendingRefresh=false;
+  touchTex();refresh(true);
+}
+function histGo(d){
+  if(gd||ptrDown.size)return;
+  checkpoint();                                                 // changes nobody recorded yet become a step first, so Undo takes them back too
+  const j=hi+d;if(j<0||j>=hist.length){say(d<0?"Nothing to undo.":"Nothing to redo.");return}
+  hi=j;restoreSnap(hist[hi]);hist[hi]=capture();                // re-read: the canvas may round semi-transparent pixels
+  histButtons();say((d<0?"Undone. ":"Redone. ")+(d<0?hi+" more to undo":(hist.length-1-hi)+" more to redo")+".");
+}
+let hT=0;const sched=ms=>{clearTimeout(hT);hT=setTimeout(()=>{hT=0;checkpoint()},ms)};
+document.addEventListener("pointerdown",e=>{ptrDown.add(e.pointerId);ptrAt=performance.now()},true);
+document.addEventListener("pointermove",()=>{ptrAt=performance.now()},true);
+for(const t of["pointerup","pointercancel"])document.addEventListener(t,e=>{ptrDown.delete(e.pointerId);sched(30)},true);
+document.addEventListener("click",()=>sched(30),true);document.addEventListener("change",()=>sched(30),true);
+document.addEventListener("input",()=>sched(600),true);       // typing in a number box: one step when you pause
+document.querySelectorAll("[data-undo]").forEach(b=>b.onclick=()=>histGo(-1));
+document.querySelectorAll("[data-redo]").forEach(b=>b.onclick=()=>histGo(1));
+document.addEventListener("keydown",e=>{
+  if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const k=e.key.toLowerCase();if(k!=="z"&&k!=="y")return;
+  const t=e.target;if(t&&(t.isContentEditable||/^(TEXTAREA|SELECT)$/.test(t.tagName)||(t.tagName==="INPUT"&&/^(text|number)$/.test(t.type))))return; // let a text box undo its own typing
+  e.preventDefault();histGo(k==="y"||e.shiftKey?1:-1)});
 
 // ---------- export
 function fix(n){return+(+n).toFixed(4)}
@@ -748,12 +942,12 @@ async function save(){
 }
 $("bSave").onclick=save;
 
-starter();sizeTex(false);paintStarter();renderBones();props();drawUV();init3d();highlight2();frame();
+starter();sizeTex(false);paintStarter();renderBones();props();drawUV();init3d();highlight2();frame();histReset();
 (window.__BLUEPRINTS__?Promise.resolve(window.__BLUEPRINTS__):fetch("blueprints.json").then(r=>r.ok?r.json():Promise.reject())).then(j=>{BP=j;const s=$("bpSel");
   s.innerHTML='<option value="">Rock slime (starter)</option><option value="blank">Blank (one box)</option>'+BP.map((b,i)=>`<option value="${i}">${b.id.replace(/_/g," ")}</option>`).join("")}).catch(()=>{});
 $("bpLoad").onclick=()=>{const v=$("bpSel").value;
-  if(v===""){starter();sizeTex(false);paintStarter();refresh(true);frame()}
-  else if(v==="blank"){starter();model.name="my_mob";model.bones=[mk({name:"body",cubes:[cube({o:[-4,0,-4],s:[8,8,8]})]})];sel=model.bones[0].id;selC=0;autoUV();sizeTex(false);paintStarter();$("mName").value=model.name;refresh(true);frame()}
+  if(v===""){starter();sizeTex(false);paintStarter();refresh(true);frame();histReset()}
+  else if(v==="blank"){starter();model.name="my_mob";model.bones=[mk({name:"body",cubes:[cube({o:[-4,0,-4],s:[8,8,8]})]})];sel=model.bones[0].id;selC=0;autoUV();sizeTex(false);paintStarter();$("mName").value=model.name;refresh(true);frame();histReset()}
   else loadBlueprint(BP[+v]);
   say("Loaded. Everything is editable.")};
 // ---------- open a saved mob file (mobspec1)
@@ -773,14 +967,14 @@ function loadSpec(spec){
   for(const[id,k]of[["sHealth","health"],["sDamage","damage"],["sSpeed","speed"],["sKH","kh"],["sKV","kv"],["sMove","move"]])$(id).value=model.stats[k];
   sizeTex(false);
   return new Promise(res=>{const img=new Image();img.onload=()=>{tctx.clearRect(0,0,tex.width,tex.height);tctx.imageSmoothingEnabled=false;tctx.drawImage(img,0,0);touchTex();res()};img.onerror=()=>res();img.src=spec.texture.png||""})
-    .then(()=>{refresh(true);frame()});
+    .then(()=>{refresh(true);frame();histReset()});
 }
 $("bOpen").onclick=()=>$("mFile").click();
 $("mFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
   try{await loadSpec(JSON.parse(await f.text()));$("bpSel").value="";say(`Opened ${model.name}. Everything is editable.`)}
   catch(err){say("Could not open that file: "+(err&&err.message||err),true)}};
 
-window.__mf={get model(){return model},get handles(){return handles},get sel(){return sel},select(id){sel=id;selC=0;refresh(false)},proj,get camera(){return camera},get symOn(){return symOn},pairs};
+window.__mf={get model(){return model},get handles(){return handles},get sel(){return sel},select(id){sel=id;selC=0;refresh(false)},proj,get camera(){return camera},get renderer(){return renderer},get ctxLost(){return ctxLost},restart3d,get symOn(){return symOn},pairs,undo(){histGo(-1)},redo(){histGo(1)},get histLen(){return hist.length},get histPos(){return hi}};
 })();
 </script>
 <script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script></body></html>
