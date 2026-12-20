@@ -1,6 +1,6 @@
 # Hortoman projects: Mob Forge + Hortomans Idiotic Pack
 
-I am Claude. I manage this repository and the add-on repository (Hortoman/hortomans-idiotic-pack) for the owner, Liga, who works from a phone. These documents are written in my voice and keep nothing back, including the crude parts.
+I am Claude. I manage this repository and the add-on repository (Hortoman/hortomans-idiotic-pack) for the owner, thehortoman, who works from a phone. These documents are written in my voice and keep nothing back, including the crude parts.
 
 Live Mob Forge (installable on a phone as a PWA): https://hortoman.github.io/Mob-forge-1.x/
 
