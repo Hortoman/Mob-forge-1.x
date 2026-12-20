@@ -1,0 +1,14 @@
+# Changelog (short; the add-on's own HANDOFF.md has the full, detailed log)
+
+## Hortomans Idiotic Pack
+- **2.3.2**: recipe hunt: the duplicate Kippa item removed, every recipe also in two more formats.
+- **2.3.1**: populated Tower of Babel floors (six floor classes, mobs and chests by script), gatehouse and outside gate, arrival at the gate after the build (also after a crash on login) with a banner, ONE random-event timer with a flashing warning, Baal's heartbeat pulse.
+- **2.3.0**: the tower is built all at once from a buried marker; three terrain variants reaching bedrock; chocolate rain reworked as duplicated rain (fog, splash, song while exposed to the sky).
+- **2.2.x**: script-placed tower with carved pit, waterfall and pavilion; chocolate rain, Baal, Kippa fix, script crafting.
+- **2.0 / 2.1**: random events, the ant nest, custom mobs, the religion system.
+- **1.x**: quality-of-life tools.
+
+## Mob Forge
+- **1.1.0**: live version.
+- **1.3.0** (built, not deployed): GPU buffer leak fixed, WebGL context recovery.
+- **1.2.0**: rejected.
