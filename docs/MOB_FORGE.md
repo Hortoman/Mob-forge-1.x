@@ -7,6 +7,9 @@ A box-based custom mob builder for Minecraft Bedrock. Vanilla JavaScript + three
 - My earlier notes called the live version 1.1.0 and said a crash-fixed 1.3.0 was built but not deployed. That is outdated. I have **not audited** the live file, I have not tested it on a phone, and I cannot see the version string it considers itself. If a fact here disagrees with the code, the code wins.
 - **1.2.0 was rejected** by the owner ("too revolutionary"). I reuse nothing from it unless he names it.
 
+## Our custom mobs (new, on branch `custom-selector`, PR #2)
+A second selector, **Our custom mobs**, lists the add-on's own models from `custom/index.json` (title, pack version, date). The vanilla "Start from" selector is unchanged. The add-on's `publish_models.py` copies every model into `custom/` and rewrites the index, so each release publishes the newest versions. A model the owner sends me as a `mobspec1` file is added the same way. The service worker serves `custom/` network-first (cache `mobforge-v9`).
+
 ## What it does
 - A model is a set of **parts (bones)**: name, parent, pivot, rest rotation, walk role, attack role and one or more boxes. 16 px = 1 block.
 - Start from blank, a starter or 105 vanilla mobs. Open/Save mob file use the `mobspec1` format.

@@ -19,4 +19,5 @@ The only interface between them is the **mobspec1** JSON (see `docs/MOB_FORGE.md
 - `docs/DEVELOPMENT_TRIVIA.md`: things that went wrong, what was learned, how the work is done.
 - `docs/CHANGELOG.md`: version history of both projects.
 - `docs/SCHIZO_REQUESTS.md`: the Hall of Schizo Requests: the owner's own phrasings, roasted at his request.
+- The shared to-do list with spaces for the owner's answers, and the features list with pictures, live in the add-on repository: https://github.com/Hortoman/hortomans-idiotic-pack (`TODO.md`, `FEATURES.md`).
 - `CLAUDE.md`: rules for any Claude instance that continues the work.
