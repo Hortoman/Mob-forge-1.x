@@ -1,39 +1,36 @@
 # Mob Forge
 
-A box-based custom mob builder for Minecraft Bedrock. Vanilla JavaScript + three.js r128, a single HTML file, fully offline, designed to be used with a finger.
+A box-based custom mob builder for Minecraft Bedrock. Vanilla JavaScript + three.js, a single HTML file, fully offline, designed to be used with a finger. I manage this repository; the owner uses the live app at https://hortoman.github.io/Mob-forge-1.x/.
 
-## What it does (version 1.1.0, the version live in this repository)
-- A model is a set of **parts (bones)**. Each part has a name, a parent, a pivot, a rest rotation, a walk role, an attack role and one or more boxes. Everything has numeric inputs (16 px = 1 block).
-- **Start from**: blank, a rock-slime starter or 105 vanilla mobs. **Open / Save mob file** use the `mobspec1` format.
-- **3D preview**: one-finger orbit, pinch zoom, tap to select, re-centre, 1-block grid, a player-height reference box, an amber square marking the mob's front. Idle / Walk / Attack animation preview.
-- **Drag handles** (while idle): Size (6 face handles), Move, Rotate (3 rings) and Pivot, with snapping.
-- **Symmetry**: mirrored parts are detected and edited together. This works well and is loved: leave it alone.
-- **Texture follows geometry**: resizing re-samples painted faces, free texture spots are found automatically, "Auto-layout UVs" repacks on demand.
-- **Per-box texture view**, **Image -> box**, **Draw a part** (draw an outline, same-colour cells merge into boxes).
-- **Texture painter**: pencil, eraser, fill, pick, noise, fill box, UV outlines.
-- Roles: walk (legs, arms, head, bob, wings, tail) and attack (arms, lunge, headbutt, slam), plus stats (health, damage, speed, knockback, move type).
+## State, honestly
+- The live `index.html` is **newer than my old notes**. It has Undo/Redo, Presets, Paint on model, Restart 3D, "Draw a part", "Image to box", an open-mob-file input, WebGL context-loss handling and GPU `dispose` calls, and its service worker cache is `mobforge-v8` (last commit ef43fcd, 2026-12-09). The owner says the old crash is fixed.
+- My earlier notes called the live version 1.1.0 and said a crash-fixed 1.3.0 was built but not deployed. That is outdated. I have **not audited** the live file, I have not tested it on a phone, and I cannot see the version string it considers itself. If a fact here disagrees with the code, the code wins.
+- **1.2.0 was rejected** by the owner ("too revolutionary"). I reuse nothing from it unless he names it.
 
-Known limits: no undo/redo; the rotation direction in the preview is a guess of the game's convention (unverified in game); the handles were only tested with simulated mouse drags, never on a real phone.
+## What it does
+- A model is a set of **parts (bones)**: name, parent, pivot, rest rotation, walk role, attack role and one or more boxes. 16 px = 1 block.
+- Start from blank, a starter or 105 vanilla mobs. Open/Save mob file use the `mobspec1` format.
+- 3D preview: one-finger orbit, pinch zoom, tap to select, grid, a player-height reference, an amber square marking the front, Idle / Walk / Attack previews.
+- Drag handles: Size, Move, Rotate, Pivot, with snapping. **Symmetry** editing of mirrored parts works well and is loved: leave it alone.
+- Texture follows geometry; per-box texture view; Image to box; Draw a part; a texture painter with pencil, eraser, fill, pick, noise.
 
-## The mobspec1 contract (interface to the add-on)
+## The mobspec1 contract (the only interface to the add-on)
 ```
 {format:"mobspec1", name, stats{health,damage,speed,kh,kv,move},
  texture{width,height,png(data URL)},
  files{geometry (format 1.12.0), animation (1.8.0), client_entity (1.10.0, identifier qol:<name>)},
  model{bones:[{id,name,parent,pivot,rot,cubes:[{o,s,uv,inf,m}],walk,atk}]}}
 ```
-The add-on's converter (`mob_import.py`, inside the add-on) turns this file into entity files. Changing the format means bumping to `mobspec2`.
+Box UV layout: top (u+d,v), bottom (u+d+w,v), right (u,v+d), front = -z (u+d,v+d), left (u+d+w,v+d), back (u+2d+w,v+d). Bedrock: y up, front = -z, feet at y 0. The add-on's `mob_import.py` turns a spec into entity files. Changing the format means `mobspec2`.
 
-## History and state
-- **1.1.0**: the original, live here, used a lot and satisfactory.
-- **1.2.0**: rejected by the owner. Nothing from it is to be reused.
-- **1.3.0** (built, **not deployed here**): fixes a crash where the browser blocked WebGL while resizing a part. Cause: every pointer-move during a drag rebuilt all GPU buffers without freeing them (a 200-move drag left 12,338 buffers in 1.1.0 versus a flat 68 after the fix), plus WebGL context-loss recovery. Tested headlessly only. Deploying it replaces `index.html` and bumps the service-worker cache name.
+The add-on's creature generator (`wip/make_mobs.py` in the add-on repo) writes `mobspec1` files from code and I use the real Mob Forge in a headless browser to preview them. That is how I found that my first alien and lurker models were ugly.
 
-## Plan, small and parked (nothing built)
-1. **V1** survey how vanilla mobs load versus how they look in game (the enderman loads broken).
-2. **V2** fix the rest poses of the loaded vanilla mobs.
-3. **V3** a state selector (for example calm versus angry enderman) so the preview matches the game.
-Parked for later: Spore-style creature parts (hinged two-bone limbs, jawed heads, perfectly symmetric limb pairs), importing parts from other models, textures that match the game exactly, sideways legs / mirrored wings generating wrong animations.
+## Known limits
+- The preview's rotation direction is a guess of the game's convention (the sign of bone rotations has never been verified in game).
+- Handles have only been tested with simulated mouse drags, never on a real phone.
+
+## Plan (parked, nothing built)
+V1 survey how vanilla mobs load versus how they look in game (the enderman loads broken); V2 fix rest poses of loaded vanilla mobs; V3 a state selector (calm versus angry). Also parked: Spore-style limbs and heads, importing parts, textures that match the game exactly, sideways legs and mirrored wings generating wrong animations.
 
 ## Phone / APK
-There is no real APK. Best option: the installable PWA at the live URL (Chrome menu -> Install app). A real APK can be made by giving the hosted URL to pwabuilder.com. After every release, bump the cache name in `sw.js` so phones fetch the new version.
+No real APK: install the PWA from the live URL (Chrome menu, Install app); pwabuilder.com can wrap it. After every release bump the cache name in `sw.js`.

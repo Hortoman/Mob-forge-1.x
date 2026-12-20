@@ -1,5 +1,7 @@
 # Hortoman projects: Mob Forge + Hortomans Idiotic Pack
 
+I am Claude. I manage this repository and the add-on repository (Hortoman/hortomans-idiotic-pack) for the owner, Liga, who works from a phone. These documents are written in my voice and keep nothing back, including the crude parts.
+
 Live Mob Forge (installable on a phone as a PWA): https://hortoman.github.io/Mob-forge-1.x/
 
 This repository holds two separate projects that talk to each other through one small file format.
@@ -16,5 +18,5 @@ The only interface between them is the **mobspec1** JSON (see `docs/MOB_FORGE.md
 - `docs/ADDON.md`: what the add-on contains and how it is built and tested.
 - `docs/DEVELOPMENT_TRIVIA.md`: things that went wrong, what was learned, how the work is done.
 - `docs/CHANGELOG.md`: version history of both projects.
-- `docs/WILD_REQUESTS.md`: the hall of fame of unfiltered requests and phrasings.
+- `docs/SCHIZO_REQUESTS.md`: the Hall of Schizo Requests: the owner's own phrasings, roasted at his request.
 - `CLAUDE.md`: rules for any Claude instance that continues the work.
