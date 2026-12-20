@@ -52,6 +52,8 @@ input[type=range]{width:100%}
   <span class="sp"></span>
   <label class="f" style="min-width:190px">Start from<select id="bpSel"><option value="">Rock slime (starter)</option></select></label>
   <button id="bpLoad">Load</button>
+  <label class="f" style="min-width:190px">Our custom mobs<select id="cuSel"><option value="">(loading...)</option></select></label>
+  <button id="cuLoad">Load</button>
   <button id="bOpen">Open mob file</button><input id="mFile" type="file" accept=".json,application/json" hidden><button id="bSave" class="go">Save mob file</button>
 </header>
 <div id="msg" class="note" role="status"></div>
@@ -950,6 +952,13 @@ $("bpLoad").onclick=()=>{const v=$("bpSel").value;
   else if(v==="blank"){starter();model.name="my_mob";model.bones=[mk({name:"body",cubes:[cube({o:[-4,0,-4],s:[8,8,8]})]})];sel=model.bones[0].id;selC=0;autoUV();sizeTex(false);paintStarter();$("mName").value=model.name;refresh(true);frame();histReset()}
   else loadBlueprint(BP[+v]);
   say("Loaded. Everything is editable.")};
+// ---------- our custom mobs (the add-on's own models, listed in custom/index.json; the newest version of each is published here by the add-on's publish_models.py)
+let CU=[];
+fetch("custom/index.json",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{CU=j.mobs||[];const s=$("cuSel");
+  s.innerHTML=CU.length?'<option value="">Choose...</option>'+CU.map((m,i)=>`<option value="${i}">${m.title||m.id} (v${m.version})</option>`).join(""):'<option value="">(none yet)</option>'}).catch(()=>{$("cuSel").innerHTML='<option value="">(not available offline)</option>'});
+$("cuLoad").onclick=async()=>{const m=CU[+$("cuSel").value];if(!m){say("Pick one of our custom mobs first.",true);return}
+  try{const r=await fetch("custom/"+m.file,{cache:"no-store"});if(!r.ok)throw new Error("file not found");await loadSpec(await r.json());$("bpSel").value="";say(`Loaded ${m.title||m.id} (custom, v${m.version}). Everything is editable.`)}
+  catch(err){say("Could not load it: "+(err&&err.message||err),true)}};
 // ---------- open a saved mob file (mobspec1)
 function loadSpec(spec){
   if(!spec||spec.format!=="mobspec1"||!spec.model||!Array.isArray(spec.model.bones))throw new Error("not a Mob Forge file (format mobspec1)");
