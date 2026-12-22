@@ -5,36 +5,43 @@
    "id": "alien_cat",
    "title": "Alien Cat",
    "file": "alien_cat.mobspec.json",
-   "version": "2.6.0",
-   "updated": "2026-12-21"
+   "version": "2.7.0",
+   "updated": "2026-12-22"
   },
   {
    "id": "alien_dome",
    "title": "Alien Dome",
    "file": "alien_dome.mobspec.json",
-   "version": "2.6.0",
-   "updated": "2026-12-21"
+   "version": "2.7.0",
+   "updated": "2026-12-22"
   },
   {
    "id": "alien_gun",
    "title": "Alien Gun",
    "file": "alien_gun.mobspec.json",
-   "version": "2.6.0",
-   "updated": "2026-12-21"
+   "version": "2.7.0",
+   "updated": "2026-12-22"
   },
   {
    "id": "devils_horse",
    "title": "Devils Horse",
    "file": "devils_horse.mobspec.json",
-   "version": "2.6.0",
-   "updated": "2026-12-21"
+   "version": "2.7.0",
+   "updated": "2026-12-22"
+  },
+  {
+   "id": "rock_troll",
+   "title": "Rock Troll",
+   "file": "rock_troll.mobspec.json",
+   "version": "2.7.0",
+   "updated": "2026-12-22"
   },
   {
    "id": "tree_lurker",
    "title": "Tree Lurker",
    "file": "tree_lurker.mobspec.json",
-   "version": "2.6.0",
-   "updated": "2026-12-21"
+   "version": "2.7.0",
+   "updated": "2026-12-22"
   }
  ]
 }
