@@ -5,43 +5,50 @@
    "id": "alien_cat",
    "title": "Alien Cat",
    "file": "alien_cat.mobspec.json",
-   "version": "2.7.0",
-   "updated": "2026-12-22"
+   "version": "2.20.0",
+   "updated": "2026-12-25"
   },
   {
    "id": "alien_dome",
    "title": "Alien Dome",
    "file": "alien_dome.mobspec.json",
-   "version": "2.7.0",
-   "updated": "2026-12-22"
+   "version": "2.20.0",
+   "updated": "2026-12-25"
   },
   {
    "id": "alien_gun",
    "title": "Alien Gun",
    "file": "alien_gun.mobspec.json",
-   "version": "2.7.0",
-   "updated": "2026-12-22"
+   "version": "2.20.0",
+   "updated": "2026-12-25"
   },
   {
    "id": "devils_horse",
    "title": "Devils Horse",
    "file": "devils_horse.mobspec.json",
-   "version": "2.7.0",
-   "updated": "2026-12-22"
+   "version": "2.20.0",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "kangaroo",
+   "title": "Kangaroo",
+   "file": "kangaroo.mobspec.json",
+   "version": "2.20.0",
+   "updated": "2026-12-25"
   },
   {
    "id": "rock_troll",
    "title": "Rock Troll",
    "file": "rock_troll.mobspec.json",
-   "version": "2.7.0",
-   "updated": "2026-12-22"
+   "version": "2.20.0",
+   "updated": "2026-12-25"
   },
   {
    "id": "tree_lurker",
    "title": "Tree Lurker",
    "file": "tree_lurker.mobspec.json",
-   "version": "2.7.0",
-   "updated": "2026-12-22"
+   "version": "2.20.0",
+   "updated": "2026-12-25"
   }
  ]
 }
